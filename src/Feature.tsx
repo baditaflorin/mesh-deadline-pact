@@ -37,42 +37,51 @@ export function Feature({ room, config }: Props) {
       if (room && pact && !done[room.peerId])
         room.doc.getMap("pact").set("done", { ...done, [room.peerId]: named.name || "Anonymous" });
     };
+  const finished = Object.values(done);
   return (
-    <main className="pact">
-      <h1>
-        Make a pact.
-        <br />
-        Show up for it.
-      </h1>
+    <main className="sheet">
+      <header>
+        <h1>Make a pact. Show up for it.</h1>
+        {!pact && <p>One promise, one deadline, the same on every phone in the room.</p>}
+        {!room && <p className="note">Connecting…</p>}
+      </header>
       {!pact ? (
         <section>
-          <textarea
-            aria-label="Commitment"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Write one clear commitment"
-          />
-          <input
-            aria-label="Deadline hours"
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-          />
-          <button onClick={create} disabled={!room || !validPact(text)}>
-            Create shared pact
-          </button>
+          <label>
+            The promise
+            <textarea
+              aria-label="Commitment"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="We all hand in the first draft"
+              maxLength={160}
+            />
+          </label>
+          <label>
+            Hours from now, up to 720
+            <input
+              aria-label="Deadline hours"
+              inputMode="numeric"
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+            />
+          </label>
+          <div className="row">
+            <button
+              className="main"
+              onClick={create}
+              disabled={!room || !validPact(text) || !(Number(hours) > 0 && Number(hours) <= 720)}
+            >
+              Create shared pact
+            </button>
+          </div>
         </section>
       ) : (
         <section>
-          <p>{pact.text}</p>
-          <strong aria-live="polite">{d.fmt} left</strong>
-          <button onClick={check} disabled={!room || !!done[room?.peerId ?? ""]}>
-            {done[room?.peerId ?? ""] ? "Your completion is recorded" : "I completed my pact"}
-          </button>
-          <ol>
-            {Object.values(done).map((n, i) => (
-              <li key={i}>{n}</li>
-            ))}
-          </ol>
+          <p className="promise">{pact.text}</p>
+          <strong className="left" aria-live="off">
+            {d.fmt} left
+          </strong>
           <MeshNameInput
             label="Display name"
             value={named.name}
@@ -81,6 +90,17 @@ export function Feature({ room, config }: Props) {
             maxLength={32}
             showCounter
           />
+          <div className="row">
+            <button className="main" onClick={check} disabled={!room || !!done[room?.peerId ?? ""]}>
+              {done[room?.peerId ?? ""] ? "Your completion is recorded" : "I completed my pact"}
+            </button>
+          </div>
+          <h2>{finished.length ? "Done already" : "Nobody is done yet"}</h2>
+          <ol>
+            {finished.map((n, i) => (
+              <li key={i}>{n}</li>
+            ))}
+          </ol>
         </section>
       )}
     </main>
